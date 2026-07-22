@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio de Repaso - MOD Emergencias Pediátricas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+        .module-tag {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+
+        .fede-avatar-large:hover { transform: scale(1.1); }
+
+        .fede-avatar-large img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            font-size: 3rem; margin-bottom: 15px;
+            background: rgba(19, 66, 82, 0.1);
+            width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        .block-desc { 
+            color: var(--texto-secundario); 
+            font-size: 0.9rem; 
+            line-height: 1.5; 
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .tutor-bubble::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            border-width: 0 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .act-badge {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+
+        .act-instruction { 
+            font-size: 1.1rem; 
+            color: var(--texto-secundario); 
+            margin-bottom: 30px; 
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .student-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--ficde-azul-dark);
+            transition: all 0.3s;
+        }
+
+        .student-input:focus { background: white; border-color: var(--ficde-naranja); outline: none; }
+
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid var(--ficde-naranja);
+            background: transparent;
+            font-weight: 700;
+            color: var(--ficde-azul-dark);
+            text-align: center;
+            width: 200px;
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white;
+            box-shadow: 0 6px 20px rgba(230, 129, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); }
+
+        .btn-back {
+            background: transparent;
+            color: var(--texto-secundario);
+            box-shadow: none;
+            border: 2px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover { background: #e0e0e0; color: var(--ficde-azul-dark); }
+
+        .traffic-row, .checklist-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); transform: translateX(5px); }
+
+        .traffic-btn {
+            width: 35px; height: 35px;
+            border-radius: 50%; border: 2px solid #ddd;
+            cursor: pointer;
+            opacity: 0.3;
+        }
+
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); border-color: var(--ficde-azul-dark); }
+
+        .bg-green { background: #4CAF50; }
+
+        .bg-yellow { background: #FFC107; }
+
+        .bg-red { background: #f44336; }
+
+        .check-box {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); border-color: var(--ficde-naranja); color: white; }
+
+        .feedback-area {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideUp 0.4s;
+        }
+
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 6px solid var(--verde-exito); }
+
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 6px solid #ef6c00; }
+
+        .feedback-fail { background: #cfd8dc; color: #37474f; border-left: 6px solid #455a64; }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .activity-screen { grid-template-columns: 1fr; }
+            .tutor-sidebar { display: flex; align-items: center; gap: 20px; }
+            .fede-avatar-large { width: 80px; height: 80px; }
+            .tutor-bubble::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUDIOS MP3 -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="chill-study-desk-focus-concentration-lofi-451180.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="saludoInicial" preload="auto" src="saludoinicial.mp3"></audio>
+    <audio id="mensaje1Ejercicios" preload="auto" src="mensaje1ejercicios.mp3"></audio>
+    <audio id="mensaje2Ejercicios" preload="auto" src="mensaje2ejercicios.mp3"></audio>
+    <audio id="mensaje3Ejercicios" preload="auto" src="mensaje3ejercicios.mp3"></audio>
+    <audio id="mensaje4Ejercicios" preload="auto" src="mensaje4ejercicios.mp3"></audio>
+    <audio id="respuestaCorrecta" preload="auto" src="respuestacorrecta.mp3"></audio>
+    <audio id="primerError" preload="auto" src="primererror.mp3"></audio>
+    <audio id="segundoError" preload="auto" src="segundoerror.mp3"></audio>
+    <audio id="loLograste" preload="auto" src="lolograste.mp3"></audio>
+
+    <audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+    <audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+    <audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+
+    <button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+                <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+            </div>
+            <div class="module-tag">Módulo: Emergencias Pediátricas</div>
+        </header>
+
+        <div id="selectionScreen">
+            <div class="welcome-card">
+                <div class="fede-avatar-large" onclick="playAudio('saludoInicial')">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+                <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+            </div>
+
+            <div class="blocks-grid">
+                <div class="block-card" onclick="startModule('sintesis')">
+                    <div class="block-icon">🧠</div>
+                    <div class="block-title">Síntesis</div>
+                    <div class="block-desc">Conceptos del TEP, diferencias anatómicas pediátricas, parámetros vitales, Apgar y objetivos de la valoración inicial.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('analisis')">
+                    <div class="block-icon">🔍</div>
+                    <div class="block-title">Análisis Crítico</div>
+                    <div class="block-desc">Interpretación de signos ominosos, complicaciones del collar cervical, riesgos de fluidos, evaluación de fontanelas y errores comunes en trauma.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('escenarios')">
+                    <div class="block-icon">🎬</div>
+                    <div class="block-title">Escenarios</div>
+                    <div class="block-desc">Manejo de la escena familiar, ruidos respiratorios, triage de transporte, adaptación neonatal y sospecha de shock.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('practica')">
+                    <div class="block-icon">⚡</div>
+                    <div class="block-title">Práctica</div>
+                    <div class="block-desc">Posicionamiento de vía aérea, control de hemorragias, fluidoterapia Parkland, uso de cinta Broselow, succión y protocolos de RCP.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="activityScreen" class="activity-screen">
+            <div class="tutor-sidebar">
+                <div class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <div style="flex:1;">
+                    <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                    <div class="tutor-bubble" id="tutorMessage"></div>
+                </div>
+            </div>
+
+            <div class="activity-content" id="activityContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GESTIÓN DE AUDIO MP3 =====
+        const audioFiles = {
+            saludoInicial: document.getElementById('saludoInicial'),
+            mensaje1: document.getElementById('mensaje1Ejercicios'),
+            mensaje2: document.getElementById('mensaje2Ejercicios'),
+            mensaje3: document.getElementById('mensaje3Ejercicios'),
+            mensaje4: document.getElementById('mensaje4Ejercicios'),
+            correcto: document.getElementById('respuestaCorrecta'),
+            error1: document.getElementById('primerError'),
+            error2: document.getElementById('segundoError'),
+            lolograste: document.getElementById('loLograste')
+        };
+
+        function playAudio(audioKey) {
+            if (audioFiles[audioKey]) {
+                audioFiles[audioKey].currentTime = 0;
+                audioFiles[audioKey].play().catch(err => console.log('Error al reproducir audio:', err));
+            }
+        }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSoundEl = document.getElementById('clickSound');
+        const successSoundEl = document.getElementById('successSound');
+        const hoverSoundEl = document.getElementById('hoverSound');
+
+        let musicOn = false;
+        let audioUnlocked = false;
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            Object.values(audioFiles).forEach(a => {
+                a.volume = 0;
+                const p = a.play();
+                if (p) p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(()=>{});
+            });
+            audioUnlocked = true;
+        }
+
+        document.addEventListener('pointerdown', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+
+        function toggleMusic() {
+            unlockAudio();
+            if (!musicOn) {
+                bgMusic.volume = 0.1;
+                bgMusic.play().catch(() => {});
+                document.getElementById('musicToggle').innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicToggle').innerText = '🔇';
+            }
+            musicOn = !musicOn;
+        }
+
+        function playSound(type) {
+            if (!audioUnlocked) return;
+            try {
+                if (type === 'click') { clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+                if (type === 'success') { successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+                if (type === 'hover') { hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+            } catch (e) {}
+        }
+
+        function wireUiSounds() {
+            document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .fede-avatar-large').forEach(el => {
+                if (el.dataset.sound === '1') return;
+                el.dataset.sound = '1';
+                el.addEventListener('mouseenter', () => playSound('hover'));
+                el.addEventListener('click', () => playSound('click'));
+            });
+        }
+
+        window.addEventListener('load', wireUiSounds);
+
+        // ===== NORMALIZACIÓN DE TEXTO =====
+        function normalizar(txt) {
+            return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        // ===== ACTIVIDADES =====
+        const modules = {
+            sintesis: [
+                {
+                    type: 'text',
+                    badge: 'Valoración Inicial',
+                    title: 'El Triángulo de Evaluación Pediátrica',
+                    instruction: 'Define la función y los componentes principales del TEP.',
+                    tutor: 'Es una herramienta de reconocimiento visual que no requiere tocar al niño.',
+                    explanation: 'El <strong>triángulo</strong> de evaluación permite categorizar la <strong>gravedad</strong> del niño mediante el reconocimiento de <strong>patrones</strong> visuales y auditivos,.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['triangul', 'gravedad', 'patron', 'evaluac', 'permit', 'categoriz', 'niñ', 'mediant', 'reconocimient', 'visual'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'text',
+                    badge: 'Anatomía Pediátrica',
+                    title: 'Vía Aérea y Occipucio',
+                    instruction: 'Explica cómo influye el tamaño del occipucio en el posicionamiento de la vía aérea.',
+                    tutor: 'El reverso de la cabeza del niño es proporcionalmente más grande que el del adulto.',
+                    explanation: 'Un <strong>occipucio</strong> más grande requiere un <strong>posicionamiento</strong> cuidadoso para mantener la <strong>vía</strong> aérea abierta y alineada,.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['occipuci', 'vi', 'posicionamient', 'mas', 'grand', 'requier', 'cuidados', 'manten', 'aere', 'abiert'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Evaluación Visual',
+                    title: 'Componentes de la Apariencia',
+                    instruction: 'Selecciona los elementos que se evalúan dentro del apartado de Apariencia del TEP.',
+                    items: [
+                        { text: 'Tono muscular', correct: true },
+                        { text: 'Interactividad', correct: true },
+                        { text: 'Consuelo', correct: true },
+                        { text: 'Frecuencia cardíaca', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Este paso mide el estado del sistema nervioso central sin contacto físico.',
+                    explanation: 'La apariencia evalúa el <strong>tono</strong>, la <strong>interactividad</strong> y el <strong>consuelo</strong> para determinar el estado neurológico y la perfusión cerebral,.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Fisiología Respiratoria',
+                    title: 'Dificultad Respiratoria',
+                    instruction: 'Define la dificultad respiratoria basándote en el trabajo compensatorio del niño.',
+                    tutor: 'Se identifica por el aumento del esfuerzo para mantener el intercambio de gases.',
+                    explanation: 'La <strong>dificultad</strong> respiratoria se manifiesta por un aumento del <strong>trabajo</strong> respiratorio para <strong>compensar</strong> la deficiencia de oxígeno,.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['dificultad', 'trabaj', 'compens', 'respiratori', 'manifiest', 'aument', 'deficienci', 'oxigen', 'fisiologi', 'fuerz'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    anyOrder: false,
+                    badge: 'Valoración Neonatal',
+                    title: 'Escala de Apgar',
+                    instruction: 'Completar la frase sobre los tiempos de aplicación del test de Apgar.<br><br>La prueba de Apgar se realiza al ___ minuto y a los ___ minutos después del ___.',
+                    blanks: ['primer', 'cinco', 'nacimiento'],
+                    tutor: 'El primer puntaje evalúa la tolerancia al parto y el segundo la adaptación externa.',
+                    explanation: 'Realizar el test al <strong>primer</strong> minuto y a los <strong>cinco</strong> minutos evalúa la salud del bebé tras el <strong>nacimiento</strong>.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Neurología Pediátrica',
+                    title: 'Epilepsia y Convulsiones',
+                    instruction: 'Establece la diferencia entre una crisis convulsiva aislada y la epilepsia.',
+                    tutor: 'Uno es un evento agudo y el otro un trastorno de larga duración.',
+                    explanation: 'La <strong>epilepsia</strong> es un trastorno <strong>crónica</strong> que produce crisis convulsivas <strong>recurrentes</strong> a través del tiempo.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['epilepsi', 'cronic', 'recurrent', 'trastorn', 'produc', 'cris', 'convulsiv', 'traves', 'tiemp', 'neurologi'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Signos Vitales',
+                    title: 'Frecuencia Respiratoria por Edad',
+                    instruction: 'Selecciona los rangos normales de frecuencia respiratoria (respiraciones/min) según la etapa.',
+                    items: [
+                        { text: 'Recién nacido: 30-60', correct: true },
+                        { text: 'Infante: 24-40', correct: true },
+                        { text: 'Adolescente: 12-16', correct: true },
+                        { text: 'Escolar: 60-80', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Recuerda que la frecuencia disminuye a medida que el niño crece.',
+                    explanation: 'Los rangos de <strong>frecuencia</strong> respiratoria varían desde el <strong>recién nacido</strong> hasta el <strong>adolescente</strong> según su desarrollo.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Herramientas de Emergencia',
+                    title: 'La Cinta Broselow',
+                    instruction: 'Describe la utilidad de la cinta Broselow en la dosificación y equipamiento médico.',
+                    tutor: 'Relaciona la talla del niño con códigos de colores.',
+                    explanation: 'La <strong>cinta</strong> Broselow relaciona talla y <strong>peso</strong> para proveer dosis de <strong>medicamentos</strong> y tamaño de equipo.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['cint', 'pes', 'medicament', 'broselow', 'relacion', 'tall', 'prove', 'dos', 'tamañ', 'equip'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Sistema Nervioso',
+                    title: 'Fragilidad Cerebral Pediátrica',
+                    instruction: 'Marca afirmaciones correctas sobre el cerebro y cráneo del niño.',
+                    items: [
+                        { text: 'El cerebro pediátrico requiere más flujo sanguíneo y glucosa que el adulto.', color: 'green' },
+                        { text: 'El espacio subaracnoideo es mayor, ofreciendo más amortiguación.', color: 'red' },
+                        { text: 'La región occipital es mayor, aumentando el momento en una caída.', color: 'green' },
+                        { text: 'El tejido cerebral y la vasculatura son resistentes a las fuerzas de choque.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El sistema nervioso infantil es inmaduro y está menos protegido contra lesiones secundarias.',
+                    explanation: 'El <strong>cerebro</strong> pediátrico es <strong>frágil</strong> y requiere alto flujo de <strong>glucosa</strong> para evitar daños,.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Objetivos Clínicos',
+                    title: 'Restauración de la Homeostasis',
+                    instruction: 'Explica el objetivo primordial del tratamiento general en la valoración inicial.',
+                    tutor: 'No se busca un diagnóstico específico, sino estabilizar funciones vitales.',
+                    explanation: 'El tratamiento se dirige a <strong>restaurar</strong> la <strong>homeostasis</strong> corporal para prevenir la <strong>insuficiencia</strong> respiratoria o el choque.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['homeostasis', 'restaur', 'insuficienci', 'tratamient', 'dirig', 'corporal', 'prevenir', 'respiratori', 'choqu', 'objetiv'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                }
+            ],
+            analisis: [
+                {
+                    type: 'text',
+                    badge: 'Manejo del Entorno',
+                    title: 'El Rol de los Padres',
+                    instruction: 'Analiza cómo influye el estado emocional de los cuidadores en la atención del paciente pediátrico.',
+                    tutor: 'La calma del adulto suele reflejarse en la conducta del niño.',
+                    explanation: 'Un padre <strong>agitado</strong> transmite su estado al niño, lo que genera <strong>dificultad</strong> en la atención por parte de los <strong>padres</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['padr', 'agitad', 'dificultad', 'transmit', 'estad', 'niñ', 'gener', 'atenc', 'part', 'manej'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'text',
+                    badge: 'Signos de Deterioro',
+                    title: 'La Trampa de la Bradipnea',
+                    instruction: 'Explica por qué una disminución de la frecuencia respiratoria puede ser un signo negativo.',
+                    tutor: 'No confundas el menor esfuerzo con una mejoría clínica.',
+                    explanation: 'La <strong>bradipnea</strong> indica <strong>cansancio</strong> muscular y es un signo <strong>inminente</strong> de paro respiratorio,.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['bradipne', 'cansanci', 'inminent', 'indic', 'muscular', 'sign', 'par', 'respiratori', 'deterior', 'trampa'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Restricción de Movimiento',
+                    title: 'Desventajas del Collar Cervical',
+                    instruction: 'Señala los efectos adversos asociados al uso rutinario del collar cervical en pediatría.',
+                    items: [
+                        { text: 'Aumento de la presión intracraneana', correct: true },
+                        { text: 'Dificultad en el manejo de la vía aérea', correct: true },
+                        { text: 'Restricción ventilatoria', correct: true },
+                        { text: 'Estabilización total garantizada', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El collar puede causar más daños que beneficios si se aplica sin criterios claros.',
+                    explanation: 'El <strong>collar</strong> cervical aumenta la <strong>presión</strong> intracraneana y genera una marcada <strong>restricción</strong> ventilatoria,.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Emergencias Metabólicas',
+                    title: 'Líquidos en Cetoacidosis',
+                    instruction: 'Argumenta el riesgo de administrar líquidos en exceso en pacientes con niveles elevados de glucosa.',
+                    tutor: 'El cerebro es especialmente sensible a los cambios osmóticos rápidos.',
+                    explanation: 'Administrar <strong>líquidos</strong> en exceso con <strong>glucosa</strong> alta puede provocar <strong>edema</strong> cerebral severo.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['liquid', 'edem', 'glucosa', 'administr', 'exces', 'alt', 'pued', 'provoc', 'cerebral', 'sever'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    anyOrder: false,
+                    badge: 'Examen Físico',
+                    title: 'Interpretación de Fontanelas',
+                    instruction: 'Completar la frase sobre el significado clínico de las fontanelas.<br><br>Las fontanelas pueden mostrar una apariencia ___ en caso de deshidratación o ___ si hay aumento de presión craneal.',
+                    blanks: ['hundida', 'abultada'],
+                    tutor: 'Son "puntos suaves" en el cráneo que reflejan el estado hemodinámico e intracraneal.',
+                    explanation: 'Una fontanela <strong>hundida</strong> sugiere deshidratación, mientras que una <strong>abultada</strong> indica aumento de <strong>presión</strong>.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Toma de Decisiones',
+                    title: 'El Mecanismo de Lesión',
+                    instruction: 'Analiza por qué el mecanismo de lesión por sí solo no es suficiente para realizar estudios radiológicos.',
+                    tutor: 'Se debe priorizar el examen clínico confiable sobre la cinemática del evento.',
+                    explanation: 'El <strong>mecanismo</strong> como único factor de <strong>decisión</strong> es <strong>controvertido</strong> si el paciente puede ser examinado confiablemente.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['mecanism', 'decision', 'controvertid', 'unic', 'factor', 'si', 'pacient', 'pued', 'examinad', 'confiabl'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Insuficiencia Respiratoria',
+                    title: 'Signos de Descompensación',
+                    instruction: 'Identifica los hallazgos que indican que un niño ha pasado de dificultad a insuficiencia respiratoria.',
+                    items: [
+                        { text: 'Apariencia anormal (letargo)', correct: true },
+                        { text: 'Cianosis', correct: true },
+                        { text: 'Bradicardia', correct: true },
+                        { text: 'Retracciones leves', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Busca signos de que las reservas de energía se han agotado.',
+                    explanation: 'La <strong>cianosis</strong> y el <strong>letargo</strong> en un niño con esfuerzo respiratorio confirman la <strong>insuficiencia</strong>.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Oxigenoterapia',
+                    title: 'El Límite de la Cianosis',
+                    instruction: 'Explica por qué no se debe esperar a la aparición de cianosis para iniciar el tratamiento con oxígeno.',
+                    tutor: 'Es el indicador visual más extremo de hipoxia.',
+                    explanation: 'La <strong>cianosis</strong> es un signo <strong>tardío</strong>; se debe iniciar el <strong>tratamiento</strong> con oxígeno ante cualquier alteración del TEP,.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['cianosis', 'tardi', 'tratamient', 'sign', 'deb', 'iniciar', 'oxigen', 'ant', 'cualquier', 'alterac'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Cuidados en Quemaduras',
+                    title: 'Manejo de la Herida y Temperatura',
+                    instruction: 'Marca afirmaciones correctas sobre el tratamiento inicial de quemaduras.',
+                    items: [
+                        { text: 'Se deben aplicar ungüentos o cremas inmediatamente.', color: 'red' },
+                        { text: 'No se deben humedecer áreas extensas por riesgo de hipotermia.', color: 'green' },
+                        { text: 'Las áreas quemadas deben cubrirse con lienzos limpios y secos.', color: 'green' },
+                        { text: 'El agua fría es ideal para lavar todas las quemaduras pediátricas.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El control de la temperatura es vital debido a la delgadez de la piel infantil.',
+                    explanation: 'Evitar <strong>ungüentos</strong> y usar <strong>lienzos</strong> secos previene la <strong>hipotermia</strong> en el paciente quemado.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Criterios de RME',
+                    title: 'Definición de Lesión Sustancial',
+                    instruction: 'Detalla qué se considera una "lesión sustancial" para justificar la restricción del movimiento espinal.',
+                    tutor: 'Es una lesión que pone en peligro la vida o requiere hospitalización.',
+                    explanation: 'Una lesión <strong>sustancial</strong> es aquella que justifica la <strong>observación</strong> o <strong>cirugía</strong> durante la hospitalización.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['sustancial', 'observac', 'cirugi', 'lesion', 'aquell', 'justific', 'durant', 'hospitalizac', 'rme', 'criteri'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                }
+            ],
+            escenarios: [
+                {
+                    type: 'text',
+                    badge: 'Dinámica Familiar',
+                    title: 'Comunicación en Crisis',
+                    instruction: 'Describe la actitud que debe tomar el especialista ante la ira o culpa de los padres en una emergencia.',
+                    tutor: 'El comportamiento de la familia es proporcional a la gravedad del evento.',
+                    explanation: 'Se requiere una actitud de <strong>seguridad</strong> y <strong>empatía</strong> mediante una <strong>comunicación</strong> adecuada con la familia.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['empati', 'seguridad', 'comunicac', 'requier', 'actitud', 'mediant', 'adecuad', 'famili', 'dinamic', 'cris'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Emergencia Respiratoria',
+                    title: 'Diferenciación de Sonidos',
+                    instruction: 'Identifica el origen anatómico de los ruidos respiratorios audibles sin estetoscopio.',
+                    items: [
+                        { text: 'El estridor refleja una obstrucción en la vía aérea superior.', color: 'green' },
+                        { text: 'Las sibilancias siempre indican un problema en la laringe.', color: 'red' },
+                        { text: 'Los gruñidos sugieren patología en las vías aéreas inferiores.', color: 'green' },
+                        { text: 'El ronquido ocurre por obstrucción de la orofaringe con la lengua.', color: 'green' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Escucha con cuidado; los sonidos orientan la localización anatómica del problema.',
+                    explanation: 'El <strong>estridor</strong> indica obstrucción superior, mientras los <strong>gruñidos</strong> señalan fallas en la <strong>vía</strong> inferior,.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Logística en Escena',
+                    title: 'La Decisión "Quedarse o Irse"',
+                    instruction: 'Menciona bajo qué circunstancias se debe transportar de inmediato a un niño antes de completar la evaluación.',
+                    tutor: 'Considera tanto la condición clínica como la seguridad del entorno.',
+                    explanation: 'Se debe iniciar el <strong>transporte</strong> inmediato si el niño está <strong>inestable</strong> o existe una <strong>amenaza</strong> de violencia.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['transport', 'amenaz', 'inestabl', 'deb', 'iniciar', 'inmediat', 'si', 'niñ', 'esta', 'exist'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Reanimación Neonatal',
+                    title: 'Signos de Mala Adaptación',
+                    instruction: 'Selecciona los hallazgos que sugieren que un recién nacido está en mal estado y requiere maniobras especiales.',
+                    items: [
+                        { text: 'Frecuencia cardíaca < 100 lpm', correct: true },
+                        { text: 'Líquido amniótico meconiado', correct: true },
+                        { text: 'Tono muscular flácido', correct: true },
+                        { text: 'Llanto vigoroso', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Son señales de alerta que justifican el soporte ventilatorio urgente.',
+                    explanation: 'Un recién nacido con bajo <strong>tono</strong> y frecuencia <strong>cardíaca</strong> menor a 100 requiere intervención <strong>neonatal</strong>.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Obstrucción Anatómica',
+                    title: 'El Rol de la Lengua',
+                    instruction: 'Explica por qué la lengua es la causa más común de obstrucción de la vía aérea en el niño inconsciente.',
+                    tutor: 'Considera la proporción de la lengua respecto a la boca y la fuerza de gravedad.',
+                    explanation: 'Una <strong>lengua</strong> grande en una <strong>mandíbula</strong> pequeña causa fácilmente la <strong>obstrucción</strong> de la vía aérea.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['lengu', 'mandibul', 'obstrucc', 'grand', 'pequeñ', 'caus', 'facilment', 'vi', 'aere', 'inconscient'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Evaluación Hemodinámica',
+                    title: 'Reconocimiento del Shock',
+                    instruction: 'Evalúa los signos visuales de una perfusión inadecuada en el TEP.',
+                    items: [
+                        { text: 'El moteado refleja inestabilidad vasomotora en los capilares.', color: 'green' },
+                        { text: 'La palidez es siempre un signo de anemia, nunca de shock.', color: 'red' },
+                        { text: 'La cianosis es un indicador extremo de mala perfusión.', color: 'green' },
+                        { text: 'La taquipnea sin esfuerzo puede compensar la acidosis metabólica.', color: 'green' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'La circulación cutánea refleja el estado global de la perfusión de órganos vitales.',
+                    explanation: 'El <strong>moteado</strong> y la <strong>cianosis</strong> indican una falla en la <strong>perfusión</strong> de órganos vitales,.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Escenario Neurológico',
+                    title: 'Manejo Post-Ictal',
+                    instruction: 'Describe las precauciones al tratar a un niño que está recuperando la consciencia tras una convulsión.',
+                    tutor: 'El paciente puede estar confundido o irritable al despertar.',
+                    explanation: 'En el estado <strong>post-ictal</strong>, el niño puede desconocer al especialista como un <strong>extraño</strong> al recobrar la <strong>consciencia</strong>,.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['post-ictal', 'postictal', 'extrañ', 'conscienci', 'estad', 'niñ', 'pued', 'desconoc', 'especialist', 'recobr'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Toxicología Pediátrica',
+                    title: 'Signos del Toxíndrome Colinérgico',
+                    instruction: 'Marca las manifestaciones clásicas de una intoxicación por organofosforados (insecticidas).',
+                    items: [
+                        { text: 'Miosis (pupilas pequeñas)', correct: true },
+                        { text: 'Bradicardia', correct: true },
+                        { text: 'Salivación/vómito', correct: true },
+                        { text: 'Piel seca y caliente', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Estos agentes causan una "tormenta" de secreciones en el cuerpo.',
+                    explanation: 'La <strong>miosis</strong>, la <strong>bradicardia</strong> y la salivación excesiva caracterizan este <strong>toxíndrome</strong> por insecticidas.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Trabajo Respiratorio',
+                    title: 'La Posición de Olfateo',
+                    instruction: '¿Qué indica que un niño adopte espontáneamente la posición de olfateo o trípode?',
+                    tutor: 'El niño busca alinear los ejes de la vía aérea mecánicamente.',
+                    explanation: 'La posición de <strong>olfateo</strong> indica una <strong>obstrucción</strong> severa donde el niño busca mejorar el <strong>flujo</strong> de aire.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['olfate', 'obstrucc', 'fluj', 'posic', 'indic', 'sever', 'dond', 'niñ', 'busc', 'mejor'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Trauma de Tórax',
+                    title: 'Neumotórax a Tensión vs Contusión',
+                    instruction: 'Evalúa la conducta correcta ante un niño con traumatismo torácico e hipoxia.',
+                    items: [
+                        { text: 'En trauma romo (no penetrante), la contusión es más probable que el neumotórax a tensión.', color: 'green' },
+                        { text: 'Ante hipoxia progresiva tras lesión penetrante, sospeche neumotórax a tensión.', color: 'green' },
+                        { text: 'La descompresión con aguja debe hacerse siempre antes de la auscultación.', color: 'red' },
+                        { text: 'Se debe usar un catéter abocath de tamaño adulto en todos los niños.', color: 'red' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Diferencie el mecanismo (romo vs penetrante) para decidir la intervención invasiva.',
+                    explanation: 'Sospechar <strong>neumotórax</strong> ante lesiones <strong>penetrantes</strong> permite decidir la <strong>descompresión</strong> con aguja adecuada,.'
+                }
+            ],
+            practica: [
+                {
+                    type: 'checklist',
+                    badge: 'Soporte Respiratorio',
+                    title: 'Apertura de la Vía Aérea',
+                    instruction: 'Selecciona los pasos y maniobras correctas para abrir la vía aérea en pediatría.',
+                    items: [
+                        { text: 'Posición de olfateo neutral', correct: true },
+                        { text: 'Frente-mentón (si se descarta trauma)', correct: true },
+                        { text: 'Empuje de mandíbula (si se sospecha trauma espinal)', correct: true },
+                        { text: 'Hiperextensión máxima del cuello', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Evita movimientos bruscos que puedan comprometer la columna cervical.',
+                    explanation: 'Usar la posición de <strong>olfateo</strong> y la maniobra de <strong>empuje</strong> mandibular protege la <strong>vía</strong> aérea en trauma.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Control de Trauma',
+                    title: 'Uso del Torniquete',
+                    instruction: 'Describe la prioridad del uso del torniquete ante una hemorragia exanguinante en niños.',
+                    tutor: 'El control de la sangre es la máxima prioridad en el paciente politraumatizado.',
+                    explanation: 'No se debe dudar en colocar un <strong>torniquete</strong> ante una herida <strong>exanguinante</strong>, ya que es la máxima <strong>prioridad</strong>,.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['torniquet', 'exanguinant', 'prioridad', 'no', 'deb', 'dudar', 'coloc', 'ant', 'herid', 'maxim'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'blanks',
+                    anyOrder: false,
+                    badge: 'Terapia de Fluidos',
+                    title: 'Fórmula de Parkland',
+                    instruction: 'Completar la fórmula para la reanimación inicial del quemado.<br><br>El paciente recibe de ___ a ___ mL/kg multiplicado por el ___ del área de superficie corporal quemada.',
+                    blanks: ['2', '4', 'porcentaje'],
+                    tutor: 'Es la guía estándar para administrar cristaloides en las primeras 24 horas.',
+                    explanation: 'Calcular los mililitros según el <strong>porcentaje</strong> de superficie quemada guía la <strong>reanimación</strong> con <strong>líquidos</strong>.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Logística de Emergencia',
+                    title: 'Manejo de la Cinta Broselow',
+                    instruction: 'Marca afirmaciones correctas sobre el uso práctico de la cinta.',
+                    items: [
+                        { text: 'Se utiliza para niños de hasta 12 años o 36 kg.', color: 'green' },
+                        { text: 'Provee dosis de medicamentos ya calculadas por peso/talla.', color: 'green' },
+                        { text: 'Debe reemplazarse por el juicio clínico si el niño es obeso.', color: 'red' },
+                        { text: 'Ahorra tiempo valioso al evitar cálculos manuales en crisis.', color: 'green' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Esta herramienta estandariza la atención y reduce errores en situaciones de alto estrés.',
+                    explanation: 'La <strong>cinta</strong> Broselow ahorra <strong>tiempo</strong> al proveer dosis de <strong>medicamentos</strong> según el peso estimado.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Higiene de Vía Aérea',
+                    title: 'Técnica de Succión',
+                    instruction: 'Detalla las precauciones necesarias al realizar succión en niños.',
+                    tutor: 'Las vías aéreas pequeñas se bloquean fácilmente con fluidos.',
+                    explanation: 'La <strong>succión</strong> debe ser cuidadosa para eliminar <strong>secreciones</strong> que <strong>obstruyen</strong> las vías aéreas pequeñas,.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['succ', 'secrecion', 'obstruy', 'deb', 'ser', 'cuidados', 'elimin', 'vi', 'aere', 'pequeñ'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Evaluación Secundaria',
+                    title: 'Nemotecnia SAMPLE',
+                    instruction: 'Identifica los componentes que se deben preguntar durante el interrogatorio SAMPLE.',
+                    items: [
+                        { text: 'Signos y síntomas', correct: true },
+                        { text: 'Alergias', correct: true },
+                        { text: 'Medicamentos', correct: true },
+                        { text: 'Signos vitales', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'Esta herramienta ayuda a recabar la historia clínica de forma sistemática.',
+                    explanation: 'Obtener datos sobre <strong>alergias</strong>, <strong>medicamentos</strong> y <strong>signos</strong> orienta el diagnóstico en la evaluación secundaria,.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Soporte Vital',
+                    title: 'Frecuencia de Ventilación en RCP',
+                    instruction: 'Indica la frecuencia de ventilación asistida recomendada por las guías 2020 para reanimación pediátrica.',
+                    tutor: 'Se ha incrementado la frecuencia para mejorar los resultados.',
+                    explanation: 'Se debe realizar una <strong>ventilación</strong> cada 2 a 3 <strong>segundos</strong>, alcanzando 20-30 por <strong>minutos</strong>,.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['ventilac', 'segund', 'minut', 'deb', 'realiz', 'cad', 'alcanzand', 'rcp', 'guias', 'pediatric'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Atención del Neonato',
+                    title: 'Manejo del Cordón Umbilical',
+                    instruction: 'Marca afirmaciones sobre el procedimiento con el cordón en el parto de urgencia.',
+                    items: [
+                        { text: 'Se debe retirar el cordón si está alrededor del cuello suavemente.', color: 'green' },
+                        { text: 'Se debe tirar del cordón con fuerza para ayudar a salir la placenta.', color: 'red' },
+                        { text: 'El corte se realiza entre dos clamps colocados tras el nacimiento.', color: 'green' },
+                        { text: 'Nunca se debe retrasar el transporte esperando la placenta.', color: 'green' }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El manejo del cordón debe ser delicado para evitar hemorragias o lesiones fetales.',
+                    explanation: 'Colocar los <strong>clamps</strong> y realizar el <strong>corte</strong> sin tirar de la <strong>placenta</strong> asegura el bienestar neonatal,.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Evaluación Circulatoria',
+                    title: 'Prueba de Relleno Capilar',
+                    instruction: 'Describe la técnica correcta para evaluar la perfusión de órganos finales.',
+                    tutor: 'Se presiona el extremo de un dedo hasta que blanquee.',
+                    explanation: 'El retorno del color <strong>capilar</strong> debe ocurrir en menos de 2 <strong>segundos</strong> para confirmar una buena <strong>perfusión</strong>.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        const roots = ['capilar', 'segund', 'perfus', 'retorn', 'color', 'deb', 'ocurrir', 'men', 'confirm', 'buen'];
+                        return roots.filter(r => v.includes(r)).length >= 2;
+                    }
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Primeros Auxilios',
+                    title: 'Pasos del Parto de Urgencia',
+                    instruction: 'Selecciona las acciones iniciales para preparar a la madre en un parto prehospitalario.',
+                    items: [
+                        { text: 'Posición decúbito supino con rodillas dobladas', correct: true },
+                        { text: 'Elevar glúteos con un soporte (toalla)', correct: true },
+                        { text: 'Crear un área estéril alrededor de la vagina', correct: true },
+                        { text: 'Administrar sedantes inmediatamente', correct: false }
+                    ].sort(() => Math.random() - 0.5),
+                    tutor: 'El objetivo es brindar confort y seguridad biológica durante el nacimiento.',
+                    explanation: 'Colocar un <strong>soporte</strong> en los <strong>glúteos</strong> y preparar el área de la <strong>vagina</strong> son pasos críticos en el <strong>parto</strong>,.'
+                }
+            ]
+        };
+
+        let currentModule = '';
+        let currentIndex = 0;
+        let attemptCount = 0;
+        let lastAudioModule = null;
+
+        // ===== MAPEO DE MÓDULOS A AUDIOS =====
+        const moduloAudioMap = {
+            'sintesis': 'mensaje1',
+            'analisis': 'mensaje2',
+            'escenarios': 'mensaje3',
+            'practica': 'mensaje4'
+        };
+
+        function startModule(id) {
+            playSound('click');
+            currentModule = id;
+            currentIndex = 0;
+            attemptCount = 0;
+            lastAudioModule = id;
+
+            // Reproducir el audio del módulo correspondiente
+            const audioKey = moduloAudioMap[id];
+            if (audioKey) {
+                playAudio(audioKey);
+            }
+
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('activityScreen').classList.add('active');
+
+            setTimeout(loadActivity, 300);
+        }
+
+        function loadActivity() {
+            attemptCount = 0;
+
+            if (currentIndex >= modules[currentModule].length) {
+                // Reproducir "lolograste.mp3" al terminar TODAS las preguntas
+                playAudio('lolograste');
+                playSound('success');
+                alert('¡Excelente! Completaste este bloque de repaso.');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+                return;
+            }
+
+            const data = modules[currentModule][currentIndex];
+            const container = document.getElementById('activityContainer');
+
+            const msg = `Pregunta ${currentIndex + 1} de ${modules[currentModule].length}: ${data.tutor}`;
+            document.getElementById('tutorMessage').innerText = msg;
+
+            let html = `<span class="act-badge">${data.badge}</span>
+                        <h2 class="act-title">${data.title}</h2>
+                        <p class="act-instruction">${data.instruction}</p>`;
+
+            if (data.type === 'text') {
+                html += `<textarea id="txtInput" class="student-input" placeholder="Escribe tu respuesta con tus palabras..."></textarea>`;
+            } else if (data.type === 'blanks') {
+                html += `<div style="font-size:1.2rem; line-height:2.5;">`;
+                data.blanks.forEach((b, i) => {
+                    html += `${i + 1}. <input type="text" class="fill-input" data-ans="${b}"> <br>`;
+                });
+                html += `</div>`;
+            } else if (data.type === 'traffic') {
+                trafficAns = {};
+                data.items.forEach((item, i) => {
+                    html += `<div class="traffic-row" id="row-${i}">
+                                <span>${item.text}</span>
+                                <div style="display:flex; gap:10px;">
+                                    <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                                    <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                    <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                </div>
+                            </div>`;
+                });
+            } else if (data.type === 'checklist') {
+                data.items.forEach((item) => {
+                    html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                                <div class="check-box"></div>
+                                <span>${item.text}</span>
+                            </div>`;
+                });
+            }
+
+            html += `<div id="feedback" class="feedback-area"></div>
+                     <button id="btnCheck" class="btn-action" onclick="validate()">Verificar respuesta</button>
+                     <button class="btn-action btn-back" onclick="location.reload()">Salir al menú</button>`;
+
+            container.innerHTML = html;
+            wireUiSounds();
+        }
+
+        let trafficAns = {};
+
+        function selTraffic(idx, color) {
+            trafficAns[idx] = color;
+            const row = document.getElementById(`row-${idx}`);
+            row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+            row.querySelector(`.bg-${color}`).classList.add('active');
+            playSound('click');
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('selected');
+            el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : '';
+
+            if (el.classList.contains('selected')) {
+                el.style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.color = 'white';
+            } else {
+                el.style.borderColor = 'transparent';
+                el.querySelector('.check-box').style.background = 'transparent';
+                el.querySelector('.check-box').style.borderColor = '#ccc';
+            }
+
+            playSound('click');
+        }
+
+        function validate() {
+            const data = modules[currentModule][currentIndex];
+            const feedback = document.getElementById('feedback');
+            let isCorrect = false;
+
+            if (data.type === 'text') {
+                const val = document.getElementById('txtInput').value;
+                isCorrect = data.validation(val);
+            } else if (data.type === 'blanks') {
+                const inputs = document.querySelectorAll('.fill-input');
+                let hits = 0;
+                let usedAnswers = [];
+                inputs.forEach(inp => {
+                    const v = normalizar(inp.value.trim());
+                    if (v.length > 0) {
+                        if (data.anyOrder) {
+                            const matchedIdx = data.blanks.findIndex((ans, idx) => {
+                                if (usedAnswers.includes(idx)) return false;
+                                const normAns = normalizar(ans.trim());
+                                return (normAns === v || (v.length > 1 && normAns.startsWith(v.slice(0, Math.max(2, Math.min(v.length, normAns.length))))));
+                            });
+                            if (matchedIdx !== -1) {
+                                hits++;
+                                usedAnswers.push(matchedIdx);
+                            }
+                        } else {
+                            const ans = normalizar(inp.dataset.ans.trim());
+                            if (ans === v || (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length)))))) {
+                                hits++;
+                            }
+                        }
+                    }
+                });
+                isCorrect = (hits === data.blanks.length);
+            } else if (data.type === 'traffic') {
+                let hits = 0;
+                data.items.forEach((item, i) => { if (trafficAns[i] === item.color) hits++; });
+                isCorrect = (hits === data.items.length);
+            } else if (data.type === 'checklist') {
+                let correct = true;
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    const sel = item.classList.contains('selected');
+                    const should = item.dataset.correct === 'true';
+                    if (sel !== should) correct = false;
+                });
+                isCorrect = correct;
+            }
+
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                playAudio('correcto');
+                playSound('success');
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>¡Muy bien!</strong><br>${data.explanation}`;
+                document.getElementById('btnCheck').innerText = 'Siguiente pregunta →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            } else {
+                attemptCount++;
+
+                if (attemptCount < 2) {
+                    playAudio('error1');
+                    feedback.className = 'feedback-area feedback-retry';
+                    feedback.innerHTML = `<strong>Buen intento.</strong> Revisa tu respuesta. Pista: ${data.tutor}`;
+                } else {
+                    playAudio('error2');
+                    feedback.className = 'feedback-area feedback-fail';
+                    feedback.innerHTML = `<strong>Sigamos adelante para aprender juntos:</strong><br>${data.explanation}`;
+                    document.getElementById('btnCheck').innerText = 'Entendido, continuar →';
+                    document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+                }
+            }
+        }
+
+        function replayTutorMessage() {
+            if (lastAudioModule) {
+                const audioKey = moduloAudioMap[lastAudioModule];
+                if (audioKey) {
+                    playAudio(audioKey);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
